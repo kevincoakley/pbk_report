@@ -17,3 +17,6 @@ htmlcov/
 # Generated report outputs
 output.html
 output.csv
+
+# Old Data
+data/2026/

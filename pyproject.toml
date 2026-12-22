@@ -15,6 +15,7 @@ dependencies = [
 [project.scripts]
 pbk-report = "pbk_report.cli:main"
 pbk-check-pids = "pbk_report.check_pids:main"
+pbk-scan-data = "pbk_report.scan_student_data:main"
 
 [dependency-groups]
 test = [

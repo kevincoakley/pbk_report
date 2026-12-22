@@ -66,6 +66,23 @@ Reference files (`colleges.csv`, `country_codes.csv`, `coursecrit.csv`) are read
 uv run pbk-check-pids data/input/pbk_screening.csv data/input/pbk_screening_classes.csv
 ```
 
+### Scan for real student data (pre-commit guard)
+
+Scan the repository directory manually before committing:
+
+```bash
+uv run pbk-scan-data
+
+# Skip files and directories matched by .gitignore
+uv run pbk-scan-data --gitignore
+```
+
+To run the scanner automatically on staged files before every `git commit`, enable the tracked Git hook:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Development
 
 ```bash
