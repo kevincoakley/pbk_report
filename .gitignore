@@ -1,3 +1,19 @@
-*.csv
-*.html
+# Python / virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Testing & linters
 .coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated report outputs
+output.html
+output.csv

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PBK Screening Report</title>
+<style>
+table {
+	border-collapse: collapse;
+}
+
+table.student {
+	border: 1px solid;
+	width: 100%;
+}
+
+table.classList {
+	border: none;
+	width: 100%;
+}
+
+table.classList table {
+	border: none;
+	width: 100%;
+}
+
+table.student .info > td {
+	border: 1px solid;
+	padding-left: 5px;
+}
+
+table.classList > tbody > tr > td {
+	padding-left: 5px;
+	vertical-align: top;
+}
+
+table.classList > tbody > tr > td:not(:first-child) {
+	border-left: 1px solid;
+}
+
+h5, h6 {
+	margin-bottom: 5px;
+}
+
+.class-title {
+	font-size: small;
+}
+
+.page-break {
+	page-break-before: always;
+}
+
+.bin-1 {
+	color: red;
+}
+
+.bin-2 {
+	color: blue;
+}
+
+.bin-3 {
+	color: black;
+}
+
+.non-senior {
+	color: #FF0000;
+	font-family: Arial, Helvetica, sans-serif;
+}
+
+.alpha-index {
+	text-align: right;
+}
+
+.col-class-type {
+	width: 14%;
+}
+
+.col-transfer {
+	width: 30%;
+}
+</style>
+</head>
+<body>
+{% for student in students %}
+    <p class="page-break">&nbsp;</p>
+    <table class="student">
+        <tr class="info">
+            <td style="width: 2%;">
+                {% if student.bin == 1 %}
+                    <span class="bin-1">{{ loop.index }}</span>
+                {% elif student.bin == 2 %}
+                    <span class="bin-2">{{ loop.index }}</span>
+                {% else %}
+                    <span class="bin-3">{{ loop.index }}</span>
+                {% endif %}
+            </td>
+            <td colspan="2" style="width: 25%;">
+            {% if student.level != "SR" %}
+                <span class="non-senior">{{ student.name }}</span>
+            {% else %}
+                {{ student.name }}
+            {% endif %}
+            </td>
+            <td style="width: 15%;">{{ student.id }}</td>
+            <td style="width: 10%;"><small><strong>GPA</strong></small> {{ student.cumgpa }}</td>
+            <td style="width: 10%;"><small><strong>Units</strong></small> {{ student.cumunits }}</td>
+            <td style="width: 10%;">
+                {{ student.major }}-{{ student.major_desc }}
+                {% if student.major2 != "" %}
+                    <br>{{ student.major2 }}-{{ student.major2_desc }}
+                {% endif %}
+            </td>
+            <td style="width: 15%;"><small><strong>Apln Term</strong></small> {{ student.apln_term }}<br><small><strong>Grad Qtr</strong></small> {{ student.gradqtr }}</td>
+            <td style="width: 10%;"><small><strong>Coll</strong></small> {% if student.college == 'RE' or student.college == 'FI' %}<strong>{{ student.college_name }}</strong>{% else %}{{ student.college_name }}{% endif %}<br><small><strong>Lvl</strong></small> {{ student.level }}</td>
+        </tr>
+        <tr>
+            <td colspan="9">
+                <table class="classList">
+                    <tr>
+                    {% for classType, className in class_types.items() %}
+                        <td class="col-class-type">
+                            <h5>{{ className }}</h5>
+                            <table>
+                            {% if classType == 'LA' and student.lang == 'Y' %}
+                                <tr><td colspan="2">LangProficiency</td></tr>
+                            {% endif %}
+                            {% for rowclss in student.classes[classType] %}
+                                <tr>
+                                    <td>{% if rowclss.types and rowclss.types|length > 1 %}<i>{{ rowclss.dept }} {{ rowclss.crsnum }}</i>{% else %}{{ rowclss.dept }} {{ rowclss.crsnum }}{% endif %}</td>
+                                    <td>{{ rowclss.grade }}</td>
+                                </tr>
+                            {% endfor %}
+                            </table>
+                            <br>
+                            <strong># classes: {{ student.classes[classType] | selectattr("grade") | list | length }}</strong><br>
+                            <strong>#LTR: {{ student.classes[classType] | selectattr("grade") | rejectattr("grade", "equalto", "P") | list | length }}</strong>
+                            {% if classType == 'MS' or classType == 'LA' %}
+                                {% if student.apClasses[classType] %}
+                                    <h6>AP Classes</h6>
+                                {% endif %}
+                                <table>
+                                {% for rowclss in student.apClasses[classType] %}
+                                    <tr>
+                                        <td>{{ rowclss.crsnum }} <span class="class-title">{{ rowclss.description }}</span></td>
+                                        <td>{{ rowclss.units }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </table>
+                                {% if student.ibClasses[classType] %}
+                                    <h6>IB Classes</h6>
+                                {% endif %}
+                                <table>
+                                {% for rowclss in student.ibClasses[classType] %}
+                                    <tr>
+                                        <td>{{ rowclss.crsnum }} <span class="class-title">{{ rowclss.description }}</span></td>
+                                        <td>{{ rowclss.units }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </table>
+                            {% endif %}
+                            {% if classType == 'LA' and student.pm_country != 'US' and student.country %}
+                                <h6>Home Country</h6>
+                                {{ student.country }}{% if student.include_city %} ({{ student.pm_city }}){% endif %}
+                            {% endif %}
+                            {% if classType == 'LA' and (student.college == 'RE' or student.college == 'FI') %}
+                                <h6>College</h6>
+                                {{ student.college_name }}
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+
+                        <td class="col-transfer">
+                            <h5>Transfer Classes</h5>
+                            <table>
+                            {% for rowclss in student.apTransferClasses %}
+                                <tr><td>{{ rowclss.dept }}</td><td>{{ rowclss.crsnum }}</td><td class="class-title">{{ rowclss.title }}</td><td>{{ rowclss.units }}</td><td>{{ rowclss.grade }}</td></tr>
+                            {% endfor %}
+                            {% for rowclss in student.ibTransferClasses %}
+                                <tr><td>{{ rowclss.dept }}</td><td>{{ rowclss.crsnum }}</td><td class="class-title">{{ rowclss.title }}</td><td>{{ rowclss.units }}</td><td>{{ rowclss.grade }}</td></tr>
+                            {% endfor %}
+                            {% for rowclss in student.transferClasses %}
+                                {% if rowclss.dept != "" %}
+                                    <tr><td>{{ rowclss.dept }}</td><td>{{ rowclss.crsnum }}</td><td class="class-title">{{ rowclss.title }}</td><td>{{ rowclss.units }}</td><td>{{ rowclss.grade }}</td></tr>
+                                {% endif %}
+                            {% endfor %}
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+    <div class="alpha-index">Alpha Index: {{ student.csv_row }}</div>
+{% endfor %}
+</body>
+</html>

@@ -1,24 +1,81 @@
-# pbk_report
+# pbk-report
 
-## PHP Version
+Generate Phi Beta Kappa (PBK) student screening HTML and CSV reports from CSV exports using Jinja2 templates.
 
-### Running pbk_report PHP with Docker
+## Requirements
 
-    docker run -d -p 8080:80  -v $(pwd):/var/www/html --name pbk_report php:8.2-apache
+- Python 3.15+
+- [`uv`](https://docs.astral.sh/uv/)
 
-### Accessing pbk_report PHP
+## Setup
 
-    http://localhost:8080/pbk_styling.php
+```bash
+uv sync
+```
 
-## Python Version
+## Project Structure
 
-### Running pbk_report Python with uv
+```text
+.
+├── data/
+│   ├── input/                  # Student screening CSV exports (pbk_screening*.csv)
+│   └── reference/              # Static reference tables (colleges, country_codes, coursecrit)
+├── src/pbk_report/
+│   ├── cli.py                  # `pbk-report` CLI entry point
+│   ├── check_pids.py           # `pbk-check-pids` CLI utility
+│   ├── classifier.py           # Course mapping, filtering, sorting, and binning
+│   ├── loaders.py              # CSV loading and in-memory indexing
+│   ├── models.py               # TypedDict data models and constants
+│   ├── render.py               # HTML and CSV rendering
+│   └── templates/
+│       └── pbk_styling.j2      # Jinja2 HTML5 report template
+└── tests/                      # Pytest suite and golden fixtures
+```
 
-    uv sync
-    uv run python pbk_styling.py > output.html
+## Usage
 
-### Run Unit Tests for pbk_report Python
+### Generate an HTML report (default)
 
-    uv sync --group test 
-    uv run pytest
-    uv run pytest --cov=./ --cov-report=term
+```bash
+# Write to stdout (reads from data/input and data/reference by default)
+uv run pbk-report > output.html
+
+# Or write directly to a file
+uv run pbk-report --html -o output.html
+```
+
+### Generate a CSV summary report
+
+```bash
+uv run pbk-report --csv -o output.csv
+```
+
+### Specify custom CSV directories
+
+If your screening CSVs live outside `data/input`, pass `--data-dir` (and optionally `--reference-dir`):
+
+```bash
+uv run pbk-report --data-dir /path/to/screening_csvs -o output.html
+```
+
+Reference files (`colleges.csv`, `country_codes.csv`, `coursecrit.csv`) are read from `--reference-dir` (defaulting to `data/reference` when present) and fall back to `--data-dir`.
+
+### Compare student IDs between two CSV files
+
+```bash
+uv run pbk-check-pids data/input/pbk_screening.csv data/input/pbk_screening_classes.csv
+```
+
+## Development
+
+```bash
+# Run tests with coverage
+uv run pytest --cov
+
+# Lint and type-check
+uv run ruff check .
+uv run mypy src tests
+
+# Format code
+uv run black .
+```
